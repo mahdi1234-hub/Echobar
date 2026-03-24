@@ -9,7 +9,7 @@ import {
   AIMessage,
   AIMessageContent,
 } from "@workspace/ui/components/ai/message";
-import { useVapi } from "@/modules/widget/hooks/use-vapi";
+import { useElevenLabs } from "@/modules/widget/hooks/use-elevenlabs";
 import { WidgetHeader } from "@/modules/widget/ui/components/widget-header";
 import { useSetAtom } from "jotai";
 import { screenAtom } from "../../atoms/widget-atoms";
@@ -24,7 +24,7 @@ export const WidgetVoiceScreen = () => {
     startCall,
     endCall,
     isConnecting,
-  } = useVapi();
+  } = useElevenLabs();
 
   return (
     <>

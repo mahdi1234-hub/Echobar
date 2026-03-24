@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { createGroq } from "@ai-sdk/groq";
 import { createTool } from "@convex-dev/agent";
 import { generateText } from "ai";
 import z from "zod";
@@ -6,6 +6,10 @@ import { internal } from "../../../_generated/api";
 import { supportAgent } from "../agents/supportAgent";
 import rag from "../rag";
 import { SEARCH_INTERPRETER_PROMPT } from "../constants";
+
+const groq = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
 export const search = createTool({
   description: "Search the knowledge base for relevant information to help answer user questions",
@@ -52,7 +56,7 @@ export const search = createTool({
           content: `User asked: "${args.query}"\n\nSearch results: ${contextText}`
         }
       ],
-      model: openai.chat("gpt-4o-mini"),
+      model: groq("llama-3.3-70b-versatile"),
     });
 
     await supportAgent.saveMessage(ctx, {

@@ -144,6 +144,18 @@ export const create = mutation({
       threadId,
     });
 
+    // Track conversation creation
+    await ctx.scheduler.runAfter(0, internal.system.userActivities.record, {
+      organizationId: args.organizationId,
+      action: "conversation_created",
+      metadata: {
+        conversationId,
+        threadId,
+        contactSessionId: session._id,
+      },
+      sessionType: "widget",
+    });
+
     return conversationId;
   },
 });

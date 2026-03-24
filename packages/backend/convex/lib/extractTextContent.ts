@@ -1,13 +1,17 @@
-import { openai } from "@ai-sdk/openai";
+import { createGroq } from "@ai-sdk/groq";
 import { generateText } from "ai";
 import type { StorageActionWriter } from "convex/server";
 import { assert } from "convex-helpers";
 import { Id } from "../_generated/dataModel";
 
+const groq = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
+});
+
 const AI_MODELS = {
-  image: openai.chat("gpt-4o-mini"),
-  pdf: openai.chat("gpt-4o"),
-  html: openai.chat("gpt-4o"),
+  image: groq("llama-3.3-70b-versatile"),
+  pdf: groq("llama-3.3-70b-versatile"),
+  html: groq("llama-3.3-70b-versatile"),
 } as const;
 
 const SUPPORTED_IMAGE_TYPES = [
@@ -95,9 +99,14 @@ async function extractTextFileContent(
 
 async function extractPdfText(
   url: string,
-  mimeType: string,
+  _mimeType: string,
   filename: string,
 ): Promise<string> {
+  // Fetch PDF content and send as base64 for text extraction
+  const response = await fetch(url);
+  const arrayBuffer = await response.arrayBuffer();
+  const base64 = Buffer.from(arrayBuffer).toString("base64");
+
   const result = await generateText({
     model: AI_MODELS.pdf,
     system: SYSTEM_PROMPTS.pdf,
@@ -105,10 +114,9 @@ async function extractPdfText(
       {
         role: "user",
         content: [
-          { type: "file", data: new URL(url), mimeType, filename },
           {
             type: "text",
-            text: "Extract the text from the PDF and print it without explaining you'll do so.",
+            text: `Extract the text from this PDF file named "${filename}". The PDF content is base64-encoded:\n\n${base64}\n\nPlease extract and return the text content.`,
           }
         ]
       }

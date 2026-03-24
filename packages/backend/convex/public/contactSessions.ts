@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { SESSION_DURATION_MS } from "../constants";
+import { internal } from "../_generated/api";
 
 export const create = mutation({
   args: {
@@ -34,6 +35,19 @@ export const create = mutation({
       organizationId: args.organizationId,
       expiresAt,
       metadata: args.metadata,
+    });
+
+    // Track user activity
+    await ctx.scheduler.runAfter(0, internal.system.userActivities.record, {
+      organizationId: args.organizationId,
+      action: "contact_session_created",
+      metadata: {
+        contactSessionId,
+        email: args.email,
+        name: args.name,
+      },
+      sessionType: "widget",
+      userAgent: args.metadata?.userAgent,
     });
 
     return contactSessionId;

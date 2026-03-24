@@ -1,5 +1,6 @@
 import { mutation, query } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
+import { internal } from "../_generated/api";
 import { supportAgent } from "../system/ai/agents/supportAgent";
 import { MessageDoc } from "@convex-dev/agent";
 import { paginationOptsValidator, PaginationResult } from "convex/server";
@@ -51,6 +52,18 @@ export const updateStatus = mutation({
 
     await ctx.db.patch(args.conversationId, {
       status: args.status,
+    });
+
+    // Track status change
+    await ctx.scheduler.runAfter(0, internal.system.userActivities.record, {
+      userId: identity.subject,
+      organizationId: orgId,
+      action: "conversation_status_updated",
+      metadata: {
+        conversationId: args.conversationId,
+        newStatus: args.status,
+      },
+      sessionType: "dashboard",
     });
   },
 });
@@ -134,10 +147,11 @@ export const getMany = query({
     const orgId = identity.orgId as string;
 
     if (!orgId) {
-      throw new ConvexError({
-        code: "UNAUTHORIZED",
-        message: "Organization not found",
-      });
+      return {
+        page: [],
+        isDone: true,
+        continueCursor: "",
+      };
     }
 
     let conversations: PaginationResult<Doc<"conversations">>;

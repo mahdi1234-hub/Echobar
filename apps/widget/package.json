@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@convex-dev/agent": "^0.1.16",
+    "@elevenlabs/react": "^0.14.3",
     "@hookform/resolvers": "^5.2.0",
     "@vapi-ai/web": "^2.3.8",
     "@workspace/backend": "workspace:*",

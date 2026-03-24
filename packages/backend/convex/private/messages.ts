@@ -2,11 +2,16 @@ import { ConvexError, v } from "convex/values";
 import { generateText } from "ai";
 import { action, mutation, query } from "../_generated/server";
 import { components, internal } from "../_generated/api";
+// internal used for userActivities tracking
 import { supportAgent } from "../system/ai/agents/supportAgent";
 import { paginationOptsValidator } from "convex/server";
 import { saveMessage } from "@convex-dev/agent";
-import { openai } from "@ai-sdk/openai";
+import { createGroq } from "@ai-sdk/groq";
 import { OPERATOR_MESSAGE_ENHANCEMENT_PROMPT } from "../system/ai/constants";
+
+const groq = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
 export const enhanceResponse = action({
   args: {
@@ -46,7 +51,7 @@ export const enhanceResponse = action({
     }
 
     const response = await generateText({
-      model: openai("gpt-4o-mini"),
+      model: groq("llama-3.3-70b-versatile"),
       messages: [
         {
           role: "system",
@@ -124,6 +129,18 @@ export const create = mutation({
         role: "assistant",
         content: args.prompt,
       },
+    });
+
+    // Track operator message
+    await ctx.scheduler.runAfter(0, internal.system.userActivities.record, {
+      userId: identity.subject,
+      organizationId: orgId,
+      action: "operator_message_sent",
+      metadata: {
+        conversationId: args.conversationId,
+        threadId: conversation.threadId,
+      },
+      sessionType: "dashboard",
     });
   },
 });

@@ -67,4 +67,18 @@ export default defineSchema({
   users: defineTable({
     name: v.string(),
   }),
+  userActivities: defineTable({
+    userId: v.optional(v.string()),
+    organizationId: v.optional(v.string()),
+    action: v.string(),
+    metadata: v.optional(v.any()),
+    timestamp: v.number(),
+    sessionType: v.optional(v.string()),
+    ipAddress: v.optional(v.string()),
+    userAgent: v.optional(v.string()),
+  })
+    .index("by_user_id", ["userId"])
+    .index("by_organization_id", ["organizationId"])
+    .index("by_action", ["action"])
+    .index("by_timestamp", ["timestamp"]),
 });

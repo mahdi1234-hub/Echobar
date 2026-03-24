@@ -23,21 +23,25 @@ import { ConversationStatusIcon } from "@workspace/ui/components/conversation-st
 import { useAtomValue, useSetAtom } from "jotai/react";
 import { statusFilterAtom } from "../../atoms";
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { useOrganization } from "@clerk/nextjs";
 
 export const ConversationsPanel = () => {
   const pathname = usePathname();
+  const { organization } = useOrganization();
 
   const statusFilter = useAtomValue(statusFilterAtom);
   const setStatusFilter = useSetAtom(statusFilterAtom);
 
   const conversations = usePaginatedQuery(
     api.private.conversations.getMany,
-    {
-      status: 
-        statusFilter === "all"
-          ? undefined
-          : statusFilter,
-    },
+    organization
+      ? {
+          status: 
+            statusFilter === "all"
+              ? undefined
+              : statusFilter,
+        }
+      : "skip",
     {
       initialNumItems: 10,
     },
