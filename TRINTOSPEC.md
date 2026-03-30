@@ -1,30 +1,33 @@
-# TrintoSpec Dashboard Integration
+# TrintoSpec Dashboard
 
-A new repository **[trintospec](https://github.com/mahdi1234-hub/trintospec)** has been created with a fully real-time, interactive AI-powered dashboard for tracking solar panel prices, news, reviews, and market announcements in the Tunisian market.
+Real-time interactive streaming dashboard for the Tunisian solar panel market, built with [Perspective.js](https://perspective.finos.org/) and powered by [Tavily AI](https://tavily.com/) for live data extraction.
 
 ## Repository
 
-- **URL**: https://github.com/mahdi1234-hub/trintospec
-- **Stack**: Next.js 15, TypeScript, Tailwind CSS 4, Recharts, Perspective.js
-- **AI**: Tavily AI (data scraping), Cerebras AI (chat agent)
+https://github.com/mahdi1234-hub/trintospec
 
-## Features
+## Architecture
 
-- Real-time solar panel price tracking with 30-second auto-refresh
-- Interactive charts: line, area, bar, pie charts, and sparklines (Recharts)
-- Comprehensive data grid with inline sparklines
-- Perspective.js interactive data explorer (pivot tables, chart switching)
-- Cerebras-powered AI chat agent with dashboard context awareness
-- Real-time news feed, reviews, and announcements
-- Dark theme dashboard UI
+Follows the exact Perspective.js streaming pattern:
 
-## Setup
+| File | Description |
+|------|-------------|
+| `index.html` | Perspective viewer with WASM preloads and CDN imports |
+| `index.css` | Full-viewport viewer positioning |
+| `streaming.js` | Real-time streaming data with Tavily AI integration |
+| `server.js` | Express server with Tavily API proxy |
+
+## Data tracked
+
+- Solar panel prices (TND) across 13 brands and 9 regions
+- News feed, customer reviews, announcements, releases
+- Real-time bid/ask/change with gradient visualizations
+- Volume, efficiency, ratings, sentiment, warranty data
+
+## Run
 
 ```bash
 git clone https://github.com/mahdi1234-hub/trintospec.git
-cd trintospec
-npm install
-cp .env.example .env.local
-# Add your API keys to .env.local
-npm run dev
+cd trintospec && npm install
+TAVILY_API_KEY=your_key npm start
 ```
